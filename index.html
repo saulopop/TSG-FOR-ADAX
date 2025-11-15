@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wiwynn TSG Diagnostic System - Advanced Hardware Validation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #eab308;
+            --info: #3b82f6;
+            --pending: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #1e293b;
+            --light: #f9fafb;
+            --border-radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 0;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 41, 59, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            padding: 18px 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.25);
+        }
+
+        .navbar-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            flex-shrink: 10px;
+            max-width: 100px;
+            max-height: 100px;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 14px;
+            padding: 0;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+            font-weight: 900;
+            overflow: hidden;
+        }
+
+        .logo:hover {
+            transform: scale(1.08) rotate(5deg);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .company-info {
+            color: white;
+        }
+
+        .company-name {
+            font-size: 1.35em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .company-subtitle {
+            font-size: 0.75em;
+            color: #94a3b8;
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-status {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 10px 18px;
+            border-radius: 25px;
+            border: 1.5px solid rgba(16, 185, 129, 0.4);
+            transition: var(--transition);
+        }
+
+        .status-indicator:hover {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .status-text {
+            color: #10b981;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .time-display {
+            font-size: 0.95em;
+            color: #667eea;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 10px #10b981; }
+            50% { opacity: 0.5; box-shadow: 0 0 20px #10b981; }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 45px 25px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 55px;
+            animation: slideDown 0.7s ease-out;
+        }
+
+        .header-content {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.12) 0%, rgba(118, 75, 162, 0.12) 100%);
+            backdrop-filter: blur(15px);
+            border: 1.5px solid rgba(102, 126, 234, 0.25);
+            border-radius: var(--border-radius);
+            padding: 50px 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 3.2em;
+            margin-bottom: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.25em;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-stat {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            padding: 20px;
+            border-radius: 15px;
+            color: #cbd5e1;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-stat:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .header-stat-label {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        .header-stat-value {
+            font-size: 2em;
+            font-weight: 800;
+            color: #667eea;
+        }
+
+        /* ===== CHARTS GRID ===== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 35px;
+            margin-bottom: 45px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 250, 251, 0.97) 100%);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+            transition: var(--transition);
+            animation: fadeInUp 0.7s ease-out;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+            z-index: 1;
+        }
+
+        .chart-card:hover::before {
+            left: 100%;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 35px 90px rgba(102, 126, 234, 0.35);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 2.5px solid rgba(102, 126, 234, 0.12);
+        }
+
+        .chart-title-section {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .chart-logo-small {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            font-size: 1.2em;
+            color: white;
+            font-weight: 900;
+            overflow: hidden;
+        }
+
+        .chart-title-content {
+            flex: 1;
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .chart-title::before {
+            content: '';
+            width: 7px;
+            height: 32px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .chart-icon {
+            font-size: 1.4em;
+            color: #667eea;
+        }
+
+        .chart-subtitle {
+            font-size: 0.85em;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .chart-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.8em;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            display: inline-block;
+        }
+
+        .chart-content {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f5f3ff 100%);
+            padding: 18px;
+            border-radius: 13px;
+            text-align: center;
+            transition: var(--transition);
+            border: 1.5px solid rgba(102, 126, 234, 0.2);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.15), transparent);
+            border-radius: 50%;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 900;
+            color: #1f2937;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-value.yes {
+            color: #22c55e;
+        }
+
+        .stat-value.no {
+            color: #ef4444;
+        }
+
+        .stat-value.review {
+            color: #eab308;
+        }
+
+        /* ===== FAILURES SECTION ===== */
+        .failures-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 250, 251, 0.97) 100%);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+            animation: fadeInUp 1s ease-out;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+        }
+
+        .failures-title {
+            font-size: 1.9em;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 35px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 20px;
+            border-bottom: 2.5px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .failures-title::before {
+            content: '';
+            width: 7px;
+            height: 40px;
+            background: linear-gradient(180deg, #ef4444, #dc2626);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .failures-subtitle {
+            font-size: 1.4em;
+            font-weight: 800;
+            color: #1f2937;
+            margin: 40px 0 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(239, 68, 68, 0.15);
+        }
+
+        .failures-subtitle::before {
+            content: '';
+            width: 5px;
+            height: 28px;
+            background: linear-gradient(180deg, #ef4444, #dc2626);
+            border-radius: 3px;
+        }
+
+        .failures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .failure-category {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 5px solid #ef4444;
+            border-radius: 15px;
+            padding: 25px;
+            transition: var(--transition);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .failure-category::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .failure-category:hover {
+            transform: translateX(8px);
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.2);
+        }
+
+        .failure-category-title {
+            font-weight: 800;
+            color: #991b1b;
+            margin-bottom: 18px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .failure-category-title i {
+            font-size: 1.3em;
+        }
+
+        .failure-list {
+            list-style: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .failure-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.95em;
+        }
+
+        .failure-item:last-child {
+            border-bottom: none;
+        }
+
+        .failure-item-icon {
+            color: #ef4444;
+            font-weight: 900;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .failure-item-text {
+            color: #7f1d1d;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* ===== SUMMARY SECTION ===== */
+        .summary-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 250, 251, 0.97) 100%);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+            animation: fadeInUp 1s ease-out;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+        }
+
+        .summary-title {
+            font-size: 1.7em;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 35px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 20px;
+            border-bottom: 2.5px solid rgba(102, 126, 234, 0.12);
+        }
+
+        .summary-title::before {
+            content: '';
+            width: 7px;
+            height: 35px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .summary-item {
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-left: 5px solid #667eea;
+            border-radius: 13px;
+            transition: var(--transition);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-item::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .summary-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .summary-item-title {
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .summary-item-value {
+            font-size: 2.2em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-item-icon {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 41, 59, 0.98) 100%);
+            border-top: 2px solid rgba(102, 126, 234, 0.25);
+            padding: 35px 30px;
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .footer-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .footer-text {
+            font-weight: 500;
+        }
+
+        .footer-creator {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-divider {
+            height: 1.5px;
+            background: rgba(102, 126, 234, 0.25);
+            margin: 20px 0;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .footer-link:hover {
+            color: #764ba2;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-content {
+                grid-template-columns: 1fr;
+            }
+
+            .failures-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 30px 15px;
+            }
+
+            .header-content {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-card {
+                padding: 20px;
+            }
+
+            .chart-title-section {
+                flex-direction: column;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .failures-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-main {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 12px 15px;
+            }
+
+            .logo {
+                width: 45px;
+                height: 45px;
+            }
+
+            .company-name {
+                font-size: 1.1em;
+            }
+
+            .header h1 {
+                font-size: 1.4em;
+            }
+
+            .header-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-title {
+                font-size: 1.2em;
+            }
+
+            .stat-value {
+                font-size: 1.8em;
+            }
+
+            .summary-item-value {
+                font-size: 1.8em;
+            }
+
+            .failures-title {
+                font-size: 1.4em;
+            }
+
+            .failure-category-title {
+                font-size: 1em;
+            }
+        }
+
+        /* ===== SCROLL BAR ===== */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #764ba2, #667eea);
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo-section">
+                
+                <div class="logo"> <img src="wiwynn.png"</div>
+                <div class="company-info">
+                    <div class="company-name">WIWYNN</div>
+                    <div class="company-subtitle">TSG Diagnostic System</div>
+                </div>
+            </div>
+            <div class="navbar-status">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span class="status-text">System Active</span>
+                </div>
+                <div class="time-display" id="timeDisplay">00:00:00</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTAINER ===== -->
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <div class="header-content">
+                <h1>🔧 TSG Hardware Diagnostic Panel TOP 9 FAILS</h1>
+                <p>Advanced Troubleshooting Guide - by Saul VC</p>
+                <div class="header-stats">
+                    <div class="header-stat">
+                        <div class="header-stat-label">📊 Success Rate</div>
+                        <div class="header-stat-value">80.7%</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-label">⚡ Total Tests</div>
+                        <div class="header-stat-value">44</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-label">✓ YES</div>
+                        <div class="header-stat-value">29</div>
+                    </div>
+                    <div class="header-stat">
+                        <div class="header-stat-label">❌ NO</div>
+                        <div class="header-stat-value">7</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CHARTS GRID ===== -->
+        <div class="charts-grid">
+            <!-- Chart 1: PCIE DEVICES CHECK OOB - ROOT PORT -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-microchip chart-icon"></i>
+                                PCIE DEVICES CHECK OOB
+                            </div>
+                            <div class="chart-subtitle">Root Port Validation</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">11 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart1"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">9</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">2</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: PCIE INIT TRAIN -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-cogs chart-icon"></i>
+                                PCIE INIT TRAIN
+                            </div>
+                            <div class="chart-subtitle">PCIe Initialization Training</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">9 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart2"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">7</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">1</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 3: EXT_CABLE_DETECT_MP -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-plug chart-icon"></i>
+                                EXT_CABLE_DETECT_MP
+                            </div>
+                            <div class="chart-subtitle">External Cable Detection</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">6 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart3"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">6</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 4: JBOG_SN_CHECK -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-barcode chart-icon"></i>
+                                JBOG_SN_CHECK
+                            </div>
+                            <div class="chart-subtitle">Serial Number Verification</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">8 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart4"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">5</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">2</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 5: JBOG_SDR_CHECK -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-database chart-icon"></i>
+                                JBOG_SDR_CHECK
+                            </div>
+                            <div class="chart-subtitle">Device Register Verification</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">5 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart5"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">4</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">1</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 6: JBOG_POS_CHECK -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-check-circle chart-icon"></i>
+                                JBOG_POS_CHECK
+                            </div>
+                            <div class="chart-subtitle">Power-On Self Test</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">1 Test</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart6"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">1</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 7: SMC_IP_CHECK -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-server chart-icon"></i>
+                                SMC_IP_CHECK
+                            </div>
+                            <div class="chart-subtitle">Controller IP Verification</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">1 Test</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart7"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">1</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 8: K2VS_VER_UPDATE_MP -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-microchip chart-icon"></i>
+                                K2VS_VER_UPDATE_MP
+                            </div>
+                            <div class="chart-subtitle">Firmware Update Verification</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">3 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart8"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">3</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 9: TOTAL SUMMARY -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title-section">
+                        <div class="chart-logo-small">W</div>
+                        <div class="chart-title-content">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-pie chart-icon"></i>
+                                TOTAL SUMMARY
+                            </div>
+                            <div class="chart-subtitle">Overall System Statistics</div>
+                        </div>
+                    </div>
+                    <div class="chart-badge">44 Tests</div>
+                </div>
+                <div class="chart-content">
+                    <div class="chart-wrapper">
+                        <canvas id="chart9"></canvas>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">✓ YES</div>
+                            <div class="stat-value yes">29</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">✗ NO</div>
+                            <div class="stat-value no">7</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">⚠ REVIEW</div>
+                            <div class="stat-value review">8</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FAILURES SECTION ===== -->
+        <div class="failures-section">
+            <div class="failures-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Detailed Failure Analysis - Issues Requiring Attention
+            </div>
+
+            <div class="failures-subtitle">
+                <i class="fas fa-times-circle"></i>
+                Critical Failures (NO) and Pending Reviews
+            </div>
+
+            <div class="failures-grid">
+                <!-- PCIe Devices Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-microchip"></i>
+                        PCIe Device Verification
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">PCI Bus Width K2V4 - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">PCI Bus Width PEX DSP - NO</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- MLA PCIe Init Train Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-cogs"></i>
+                        PCIe Initialization Training
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">PCIE_RESET_INIT_TRAIN - MLA_PCIE_GPU_TO_GPU_LINK - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">PCIERESETINITTRAIN COULD NOT PROCESS ID_RSA.PUB - REVIEW</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- External Cable Detection Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-plug"></i>
+                        External Cable Detection
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">All Jogs Failing - REVIEW</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">I2C Bus Busy - REVIEW</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">GPIO Cable Failure JBOG0~JBOG7 - REVIEW</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">Internal FRU Issue - REVIEW</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- JBOG SN Check Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-barcode"></i>
+                        JBOG Serial Number Verification
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">JBOG0 Serial Number - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">JBOG1 Serial Number - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">JBOG2 Serial Number - REVIEW</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- SDR Check Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-database"></i>
+                        SDR Verification
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">Sensor P0V9_VIN - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">⚠️</span>
+                            <span class="failure-item-text">Voltage Reading Out of Range - REVIEW</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- SMC IP & Firmware Failures -->
+                <div class="failure-category">
+                    <div class="failure-category-title">
+                        <i class="fas fa-server"></i>
+                        SMC IP and Firmware
+                    </div>
+                    <ul class="failure-list">
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">L11_SMC_IP_CHECK - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">K2V5 Not Updated - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">UTF-8 Encoding Issue - NO</span>
+                        </li>
+                        <li class="failure-item">
+                            <span class="failure-item-icon">❌</span>
+                            <span class="failure-item-text">Coap Action Failed - NO</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SUMMARY SECTION ===== -->
+        <div class="summary-section">
+            <div class="summary-title">
+                <i class="fas fa-chart-bar"></i>
+                Test Summary and Statistics
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-item-icon">✅</div>
+                    <div class="summary-item-title">Total YES</div>
+                    <div class="summary-item-value">29</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-item-icon">❌</div>
+                    <div class="summary-item-title">Total NO is the action correct </div>
+                    <div class="summary-item-value">7</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-item-icon">⚠️</div>
+                    <div class="summary-item-title">Pending Review</div>
+                    <div class="summary-item-value">8</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-item-icon">📊</div>
+                    <div class="summary-item-title">Success Rate</div>
+                    <div class="summary-item-value">80.7%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-main">
+                <div class="footer-text">SAULVCVCVCPE</div>
+                <div class="footer-creator">
+                    <i class="fas fa-code"></i>
+                    Designed and Developed by <strong>SAUL VC</strong>
+                </div>
+            </div>
+            <div class="footer-divider"></div>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Documentation</a>
+                <a href="#" class="footer-link">Support</a>
+                <a href="#" class="footer-link">Contact</a>
+                <a href="#" class="footer-link">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('timeDisplay').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Wait for Chart.js to be ready
+        setTimeout(() => {
+            const chartColors = {
+                yes: '#22c55e',      // Green
+                no: '#ef4444',       // Red
+                review: '#eab308',   // Yellow
+            };
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 11, weight: 'bold' },
+                            color: '#1f2937',
+                            padding: 15,
+                            usePointStyle: true,
+                            boxWidth: 14,
+                            boxHeight: 14
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#667eea',
+                        borderWidth: 2,
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + ' tests';
+                            }
+                        }
+                    }
+                }
+            };
+
+            // Chart 1
+            new Chart(document.getElementById('chart1'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (9)', 'NO (2)'],
+                    datasets: [{
+                        data: [9, 2],
+                        backgroundColor: [chartColors.yes, chartColors.no],
+                        borderColor: ['#ffffff', '#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 2
+            new Chart(document.getElementById('chart2'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (7)', 'NO (1)', 'REVIEW (1)'],
+                    datasets: [{
+                        data: [7, 1, 1],
+                        backgroundColor: [chartColors.yes, chartColors.no, chartColors.review],
+                        borderColor: ['#ffffff', '#ffffff', '#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 3
+            new Chart(document.getElementById('chart3'), {
+                type: 'pie',
+                data: {
+                    labels: ['REVIEW (6)'],
+                    datasets: [{
+                        data: [6],
+                        backgroundColor: [chartColors.review],
+                        borderColor: ['#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 4
+            new Chart(document.getElementById('chart4'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (5)', 'NO (2)', 'REVIEW (1)'],
+                    datasets: [{
+                        data: [5, 2, 1],
+                        backgroundColor: [chartColors.yes, chartColors.no, chartColors.review],
+                        borderColor: ['#ffffff', '#ffffff', '#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 5
+            new Chart(document.getElementById('chart5'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (4)', 'NO (1)'],
+                    datasets: [{
+                        data: [4, 1],
+                        backgroundColor: [chartColors.yes, chartColors.no],
+                        borderColor: ['#ffffff', '#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 6
+            new Chart(document.getElementById('chart6'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (1)'],
+                    datasets: [{
+                        data: [1],
+                        backgroundColor: [chartColors.yes],
+                        borderColor: ['#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 7
+            new Chart(document.getElementById('chart7'), {
+                type: 'pie',
+                data: {
+                    labels: ['NO (1)'],
+                    datasets: [{
+                        data: [1],
+                        backgroundColor: [chartColors.no],
+                        borderColor: ['#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 8
+            new Chart(document.getElementById('chart8'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (3)'],
+                    datasets: [{
+                        data: [3],
+                        backgroundColor: [chartColors.yes],
+                        borderColor: ['#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Chart 9 - Total Summary
+            new Chart(document.getElementById('chart9'), {
+                type: 'pie',
+                data: {
+                    labels: ['YES (29)', 'NO (7)', 'REVIEW (8)'],
+                    datasets: [{
+                        data: [29, 7, 8],
+                        backgroundColor: [chartColors.yes, chartColors.no, chartColors.review],
+                        borderColor: ['#ffffff', '#ffffff', '#ffffff'],
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+        }, 100);
+    </script>
+</body>
+</html>

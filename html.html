@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSU Replacement Analysis Report</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #4C8CFF;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin: 0;
+        }
+
+        .container {
+            width: 80%;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .section p {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .action {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4C8CFF;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #3578e5;
+        }
+
+        .accordion {
+            background-color: #f1f1f1;
+            color: #333;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            text-align: left;
+            border: 1px solid #ddd;
+            outline: none;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .accordion:hover {
+            background-color: #f2f2f2;
+        }
+
+        .panel {
+            padding: 0 18px;
+            display: none;
+            overflow: hidden;
+            background-color: #fafafa;
+        }
+
+        .factory-mode-box {
+            background-color: #eaf5ff;
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .factory-mode-box img {
+            width: 140px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .factory-mode-box img:hover {
+            transform: scale(1.1);
+        }
+
+        .factory-mode-box p {
+            font-size: 1.1rem;
+            color: #555;
+            margin-left: 20px;
+        }
+
+        footer {
+            background-color: #4C8CFF;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>PSU Replacement Analysis Report</h1>
+</header>
+
+<div class="container">
+    <div class="section">
+        <h2>Issue Overview</h2>
+        <p>During the evaluation of racks exhibiting power issues, we identified a common behavior where units would not power on, with only one LED lit on the PSUs. Upon further analysis, we determined that under these conditions, the PSUs enter a state known as <span class="action">Factory Mode</span>, in which no output voltage is generated.</p>
+    </div>
+
+    <!-- Factory Mode Explanation Box -->
+    <div class="factory-mode-box">
+        <img src="lol.png" alt="Factory Mode Image">
+        <p><strong>What is Factory Mode?</strong><br>
+        Factory Mode is a state where the PSU stops providing output voltage, typically indicated by a single LED being lit. This state is often used for testing purposes and prevents the PSU from supplying power to the system. It’s a condition that must be corrected by either resetting the PSU or replacing it altogether.</p>
+    </div>
+
+    <div class="section">
+        <h2>Root Cause and Corrective Action</h2>
+        <p>As part of the investigation, it was concluded that the appropriate corrective action for resolving the issue was the <span class="action">replacement of the affected PSUs</span>.</p>
+    </div>
+
+    <div class="section">
+        <h2>Racks and PSU Replacement Details</h2>
+        <button class="accordion">RK 4002859512 - TOP and BOT Kits (6 PSUs)</button>
+        <div class="panel">
+            <p>For RK 4002859512, the replacement of all PSUs in the <span class="action">TOP kit (6 PSUs)</span> and in <span class="action">KIT BOT PSUs 3, 5</span> was determined necessary for optimal functionality.</p>
+        </div>
+
+        <button class="accordion">RK 4002859509 - Complete PSU Replacement (12 PSUs)</button>
+        <div class="panel">
+            <p>For RK 4002859509, a <span class="action">complete replacement of all PSUs</span> in both the TOP and BOT kits (12 PSUs total) was diagnosed as necessary to resolve the issue.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <a href="mailto:support@company.com" class="button">Contact Support</a>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2025 PSU Solutions - All Rights Reserved</p>
+</footer>
+
+<script>
+    var acc = document.getElementsByClassName("accordion");
+    for (var i = 0; i < acc.length; i++) {
+        acc[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var panel = this.nextElementSibling;
+            if (panel.style.display === "block") {
+                panel.style.display = "none";
+            } else {
+                panel.style.display = "block";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
